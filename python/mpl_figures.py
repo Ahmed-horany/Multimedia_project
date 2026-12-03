@@ -42,24 +42,6 @@ def fig_basics(T=127):
         return _png(fig)
 
 
-def fig_hist():
-    """session05 §2 + §5 — plt.hist and calcHist (color)."""
-    with plt.rc_context(_THEME):
-        img = src()
-        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-        fig, ax = plt.subplots(1, 2, figsize=(12, 4))
-        ax[0].hist(gray.ravel(), bins=256, range=(0, 256), color="#34d399")
-        ax[0].set_title("plt.hist")
-        ax[0].set_xlabel("Pixel intensity (0-255)"); ax[0].set_ylabel("Number of pixels")
-        colors = {"b": "#60a5fa", "g": "#34d399", "r": "#f87171"}
-        for i, col in enumerate(("b", "g", "r")):
-            h = cv2.calcHist([img], [i], None, [256], [0, 256])
-            ax[1].plot(h, color=colors[col])
-        ax[1].set_xlim([0, 256]); ax[1].set_title("calcHist (color)")
-        ax[1].set_xlabel("Pixel intensity"); ax[1].set_ylabel("Number of pixels")
-        return _png(fig)
-
-
 def fig_cmyk():
     """session06 §4 — CMYK individual ink separations (gray_r) + reconstruction."""
     from color_models import _cmyk_planes

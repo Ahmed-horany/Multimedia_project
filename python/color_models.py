@@ -1,7 +1,7 @@
 # ============================================================================
 # Feature 3 — CMY & CMYK Color Converter
 # Ported from session06_color_models.py (subtractive CMY, CMYK with K channel
-# and 1e-10 epsilon guard, ink separations, reconstruction, rgb_to_cmyk task).
+# and 1e-10 epsilon guard, ink separations, reconstruction).
 # ============================================================================
 import cv2
 import numpy as np
@@ -61,45 +61,3 @@ def cmyk():
         "mean_err": float(err.mean()),
         "shape": list(cmyk_image.shape),     # (H, W, 4)
     }
-
-
-def rgb_to_cmyk(r, g, b):
-    # Normalize inputs to 0.0 - 1.0
-    rn, gn, bn = r / 255.0, g / 255.0, b / 255.0
-    # Calculate K (Black)
-    k_val = 1.0 - max(rn, gn, bn)
-    # Denominator with epsilon guard for black pixels (k_val = 1.0)
-    denominator = 1.0 - k_val + 1e-10
-    c_val = (1.0 - rn - k_val) / denominator
-    m_val = (1.0 - gn - k_val) / denominator
-    y_val = (1.0 - bn - k_val) / denominator
-    return c_val, m_val, y_val, k_val
-
-
-def pixel_cmyk(x, y):
-    img = src()
-    h, w = img.shape[:2]
-    x = int(min(max(x, 0), w - 1)); y = int(min(max(y, 0), h - 1))
-    b, g, r = (int(v) for v in img[y][x])
-    return {"x": x, "y": y, "rgb": [r, g, b], "cmyk": list(rgb_to_cmyk(r, g, b))}
-
-
-TEST_COLORS = [
-    ("Pure White", (255, 255, 255)),
-    ("Pure Black", (0, 0, 0)),
-    ("Pure Red",   (255, 0, 0)),
-    ("Pure Green", (0, 255, 0)),
-    ("Pure Blue",  (0, 0, 255)),
-    ("Yellow",     (255, 255, 0)),
-]
-
-
-def benchmarks():
-    rows, stdout = [], ["=" * 50, "Single-Pixel RGB to CMYK Verification:", "=" * 50]
-    for name, (cr, cg, cb) in TEST_COLORS:
-        c_out, m_out, y_out, k_out = rgb_to_cmyk(cr, cg, cb)
-        rows.append({"name": name, "rgb": [cr, cg, cb], "cmyk": [c_out, m_out, y_out, k_out]})
-        stdout.append(f"{name:12} RGB({cr:3}, {cg:3}, {cb:3}) -> "
-                      f"CMYK({c_out:.2f}, {m_out:.2f}, {y_out:.2f}, {k_out:.2f})")
-    stdout.append("=" * 50)
-    return {"rows": rows, "stdout": stdout}

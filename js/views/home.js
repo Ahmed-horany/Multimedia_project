@@ -10,11 +10,8 @@
     { id: 'basics', glyph: '▦', title: 'Image Basics & Transforms', blurb: 'Inspect the NumPy array, convert to grayscale, threshold, resize and rotate.',
       ops: ['img.shape', 'COLOR_BGR2GRAY', 'THRESH_BINARY', 'cv2.resize', 'cv2.rotate'],
       icon: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 3v18"/>' },
-    { id: 'histogram', glyph: '▥', title: 'Histogram Analyzer', blurb: 'Plot gray & BGR distributions, change bin resolution and mask regions of interest.',
-      ops: ['cv2.calcHist', 'np.zeros', 'bins', 'mask'],
-      icon: '<path d="M4 20V10M9 20V4M14 20v-8M19 20V7M2 20h20"/>' },
-    { id: 'cmyk', glyph: '◐', title: 'CMY & CMYK Converter', blurb: 'Subtractive color: CMY negatives, K-channel ink plates and a live eyedropper.',
-      ops: ['C = 1 − R', 'K = 1 − max', 'eps 1e-10', 'rgb_to_cmyk'],
+    { id: 'cmyk', glyph: '◐', title: 'CMY & CMYK Converter', blurb: 'Subtractive color: CMY negatives and K-channel ink plates.',
+      ops: ['C = 1 − R', 'K = 1 − max', 'eps 1e-10'],
       icon: '<circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="9" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/>' },
     { id: 'quantize', glyph: '▤', title: 'Bit-Depth Quantizer', blurb: 'Reduce 8-bit color to 5, 4, 3, 2 or 1 bit and compare levels and compression.',
       ops: ['np.linspace', 'np.digitize', '2**bits', 'np.vectorize'],
@@ -38,14 +35,14 @@
         <div class="glass hero-copy spot card">
           <p class="eyebrow">Multimedia Systems &amp; Programming · Image Studio</p>
           <h1>Real Python image processing, <span class="grad">right in your browser.</span></h1>
-          <p class="lead">Upload any image and explore pixels, histograms, subtractive color and bit-depth — every result is computed by NumPy, OpenCV and Matplotlib running on WebAssembly. No server, no install.</p>
+          <p class="lead">Upload any image and explore pixels, subtractive color and bit-depth — every result is computed by NumPy, OpenCV and Matplotlib running on WebAssembly. No server, no install.</p>
           <div class="hero-cta">
             <a class="btn primary magnetic" href="#basics"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Start exploring</a>
             <button class="btn magnetic" data-upload><svg viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Upload your image</button>
           </div>
           <div class="hero-stats">
-            <div><b>4</b><span>Laboratories</span></div>
-            <div><b>17</b><span>Interactive cards</span></div>
+            <div><b>3</b><span>Laboratories</span></div>
+            <div><b>9</b><span>Interactive cards</span></div>
             <div><b data-py-state>…</b><span>Python engine</span></div>
           </div>
         </div>
@@ -60,11 +57,11 @@
 
       <div class="section-title"><h2>Feature constellation</h2><p>Every lab orbits the same NumPy array — hover a node, click to launch.</p></div>
       <div class="glass card node-map-wrap spot">
-        <div class="node-map-head"><h2>img → (H, W, 3)</h2><p>One image, four laboratories</p></div>
+        <div class="node-map-head"><h2>img → (H, W, 3)</h2><p>One image, three laboratories</p></div>
         <canvas data-map></canvas><div class="node-tip" data-tip></div>
       </div>
 
-      <div class="section-title"><h2>Quick launch</h2><p>Each lab ships with the script's student tasks, auto-verified.</p></div>
+      <div class="section-title"><h2>Quick launch</h2><p>Pick a laboratory to start processing.</p></div>
       <div class="launch-grid" data-launch></div>
     </div>`));
 

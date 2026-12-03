@@ -9,7 +9,7 @@
   // Override with window.ML_PYODIDE_BASE (e.g. a self-hosted copy) before this script loads.
   const PYODIDE_VERSION = '0.27.7';
   const BASE = window.ML_PYODIDE_BASE || `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
-  const MODULES = ['lab_core', 'image_basics', 'histogram', 'color_models', 'quantization', 'mpl_figures'];
+  const MODULES = ['lab_core', 'image_basics', 'color_models', 'quantization', 'mpl_figures'];
 
   const py = {
     ready: false, mplReady: false, error: null,

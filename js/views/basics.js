@@ -116,31 +116,7 @@
       <pre class="code" data-rotcode></pre></div>`));
     grid.appendChild(c5);
 
-    /* ---- Card 6: Student lab tasks ---- */
-    const c6 = ML.card({ num: '06', title: 'Student Lab Tasks Verifier', sub: 'Runs §7 of the script: threshold at 100, resize to (150, 150), rotate 180°, then verifies every shape.', cls: 'span-3', badge: 'verified' });
-    U.$('.card-body', c6).appendChild(U.html(`<div class="grid grid-3" style="gap:16px">
-      <div class="stack span-2">
-        <div class="row" data-task-btns>
-          <button class="btn primary" data-run-all><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Run all tasks</button>
-          <button class="btn sm" data-run="0">Task 1 · T=100</button>
-          <button class="btn sm" data-run="1">Task 2 · (150,150)</button>
-          <button class="btn sm" data-run="2">Task 3 · 180°</button>
-        </div>
-        <div class="check-list" data-checks></div>
-        <pre class="code console" data-stdout>Press “Run all tasks”…</pre>
-      </div>
-      <div class="stack">
-        <div class="frame h-180" data-tb><canvas></canvas><span class="tag">binary_100</span></div>
-        <div class="grid grid-2" style="gap:10px">
-          <div class="frame h-180" data-tr><canvas></canvas><span class="tag">task_resized</span></div>
-          <div class="frame h-180" data-tt><canvas></canvas><span class="tag">task_rotated</span></div>
-        </div>
-        <div class="row" data-mpl-slot></div>
-      </div></div>`));
-    grid.appendChild(c6);
-    U.$('[data-mpl-slot]', c6).appendChild(ML.mplButton('Figure: Original · Gray · Binary', 'fig_basics', () => [this.st.T]));
-
-    this.cards = { c1, c2, c3, c4, c5, c6 };
+    this.cards = { c1, c2, c3, c4, c5 };
     this.views = {
       insp: new ML.ImageView(U.$('[data-insp]', c1), {
         lens: true,
@@ -152,16 +128,13 @@
       bin: new ML.ImageView(U.$('[data-bin]', c3)),
       rs: new ML.ImageView(U.$('[data-rs]', c4)),
       rot: new ML.ImageView(U.$('[data-rot-view]', c5)),
-      tb: new ML.ImageView(U.$('[data-tb]', c6)),
-      tr: new ML.ImageView(U.$('[data-tr]', c6)),
-      tt: new ML.ImageView(U.$('[data-tt]', c6)),
     };
     this.views.insp.after = () => this.placeMarker();
     this.bind();
   };
 
   V.bind = function () {
-    const { c1, c2, c3, c4, c5, c6 } = this.cards, st = this.st;
+    const { c1, c2, c3, c4, c5 } = this.cards, st = this.st;
 
     // Inspector
     const goXY = () => { st.px = { x: +U.$('[data-x]', c1).value || 0, y: +U.$('[data-y]', c1).value || 0 }; this.readPixel(st.px.x, st.px.y, true); };
@@ -195,10 +168,6 @@
     U.$$('[data-rot]', c5).forEach((b) => b.addEventListener('click', () => {
       st.rot = +b.dataset.rot; U.$$('[data-rot]', c5).forEach((x) => x.classList.toggle('active', x === b)); this.compute('rotate', true);
     }));
-
-    // Student tasks
-    U.$('[data-run-all]', c6).addEventListener('click', () => this.runTasks([0, 1, 2]));
-    U.$$('[data-run]', c6).forEach((b) => b.addEventListener('click', () => this.runTasks([+b.dataset.run])));
   };
 
   V.syncT = function () {
@@ -283,29 +252,6 @@
     return r;
   };
   V.show = function (op) { this.compute(op, true); };
-
-  V.runTasks = function (which) {
-    if (!ML.engine.src) return;
-    const c6 = this.cards.c6;
-    const { res, engine, ms } = ML.engine.run('image_basics', 'student_tasks');
-    const list = U.$('[data-checks]', c6);
-    list.innerHTML = '';
-    res.checks.forEach((c, i) => {
-      const shown = which.includes(i);
-      list.appendChild(U.html(`<div class="check ${shown ? (c.ok ? 'ok' : 'fail') : ''}">
-        <span class="ico">${shown ? (c.ok ? '✓' : '✗') : i + 1}</span>
-        <div><div class="t">${c.task}</div><div class="c">${c.code}</div></div>
-        <div class="s">${shown ? U.shape(c.shape) + (c.ok ? ' ✓' : '') : '—'}</div></div>`));
-    });
-    U.$('[data-stdout]', c6).textContent = res.stdout.join('\n') + `\n\n# ${engine === 'python' ? 'executed in Python (Pyodide)' : 'JS mirror engine'} · ${ms.toFixed(1)} ms`;
-    this.views.tb.set(res.binary); this.views.tr.set(res.resized); this.views.tt.set(res.rotated);
-    const first = which[which.length - 1];
-    const img = [res.binary, res.resized, res.rotated][first];
-    Object.values(this.cards).forEach((el) => el.classList.toggle('active-output', el === c6));
-    this.stage.setOutput(img, { label: ['binary_100', 'task_resized', 'task_rotated'][first], engine, ms, key: ['binary_100', 'task_resized', 'task_rotated'][first], shape: res.checks[first].shape });
-    const ok = which.every((i) => res.checks[i].ok);
-    ML.toast(ok ? `Verified ${which.length} task${which.length > 1 ? 's' : ''} ✓` : 'A task failed verification', ok ? 'ok' : 'err');
-  };
 
   /** Called when a new image is loaded or the engine changes. */
   V.refresh = function () {

@@ -394,7 +394,7 @@ input[type="number"].input { -moz-appearance: textfield; }
 .node-tip { position: absolute; z-index: 3; pointer-events: none; max-width: 260px; padding: 10px 12px; border-radius: 11px; background: rgba(2, 6, 23, 0.92); border: 1px solid rgba(52, 211, 153, 0.35); font-size: 12px; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; }
 .node-tip.show { opacity: 1; transform: none; }
 .node-tip b { display: block; color: var(--mint); margin-bottom: 3px; font-size: 13px; }
-.launch-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.launch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .launch { cursor: pointer; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: var(--text); }
 .launch:hover { transform: translateY(-4px); }
 .launch .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); }

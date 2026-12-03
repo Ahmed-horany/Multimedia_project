@@ -10,7 +10,7 @@
   const V = {
     id: 'cmyk',
     title: 'CMY & CMYK Color Converter',
-    eyebrow: 'Laboratory 03 · Subtractive color models',
+    eyebrow: 'Laboratory 02 · Subtractive color models',
     st: { active: 'cmy', plate: 'c' },
   };
 
@@ -59,83 +59,20 @@
     grid.appendChild(c2);
     U.$('[data-mpl-slot]', c2).appendChild(ML.mplButton('Figure: ink separations', 'fig_cmyk'));
 
-    /* ---- Card 3: Eyedropper & benchmarks ---- */
-    const c3 = ML.card({ num: '03', title: 'Live Single-Pixel Eyedropper &amp; Benchmark Tester', sub: 'Hover the image to run <span class="mono">rgb_to_cmyk(r, g, b)</span> on that pixel, or test the script\'s benchmark colors.', cls: 'span-3', badge: 'live' });
-    U.$('.card-body', c3).appendChild(U.html(`<div class="grid grid-3" style="gap:18px">
-      <div class="frame h-300 crosshair" data-eye><canvas></canvas><span class="tag">hover · click to pin</span></div>
-      <div class="stack">
-        <div class="pixel-readout"><div class="swatch-big" data-sw></div>
-          <div class="stack" style="gap:6px"><div class="mono faint" data-epos>—</div>
-            <div class="bgr-vals"><span class="chip">R <b data-er style="color:#f87171">—</b></span><span class="chip">G <b data-eg>—</b></span><span class="chip">B <b data-eb style="color:#60a5fa">—</b></span></div></div></div>
-        <div class="ink-bars" data-ink>${INK.map(([k, n, c]) => `<div class="ink" style="--c:${c}"><span>${n.split(' ')[0]} ${k}</span><div class="tr"><i data-bar="${k}"></i></div><b data-val="${k}">0.00</b></div>`).join('')}</div>
-        <div class="mono formula" data-ecall>rgb_to_cmyk(—)</div>
-        <label class="row faint" style="gap:8px">Custom color <input type="color" value="#10b981" data-pick style="width:44px;height:28px;border:0;background:none;cursor:pointer"></label>
-      </div>
-      <div class="stack">
-        <div class="bench" data-bench></div>
-        <table class="data"><thead><tr><th>Color</th><th>C</th><th>M</th><th>Y</th><th>K</th></tr></thead><tbody data-btable></tbody></table>
-        <pre class="code console" data-bout style="font-size:10.5px"></pre>
-      </div></div>`));
-    grid.appendChild(c3);
-
-    this.cards = { c1, c2, c3 };
+    this.cards = { c1, c2 };
     this.vOrig = new ML.ImageView(U.$('[data-o]', c1).parentElement);
     this.vCmy = new ML.ImageView(U.$('[data-cmy]', c1));
     this.plates = {};
     U.$$('[data-p]', c2).forEach((p) => (this.plates[p.dataset.p] = new ML.ImageView(U.$('.frame', p))));
-    this.eye = new ML.ImageView(U.$('[data-eye]', c3), {
-      lens: true,
-      onHover: (p) => { if (p) this.probe(p.x, p.y); },
-      onClick: (p) => { this.pinned = p; ML.toast(`Pinned pixel (${p.x}, ${p.y})`); },
-      onLeave: () => { if (this.pinned) this.probe(this.pinned.x, this.pinned.y); },
-    });
     this.bind();
   };
 
   V.bind = function () {
-    const { c1, c2, c3 } = this.cards;
+    const { c1, c2 } = this.cards;
     U.$('[data-show-cmy]', c1).addEventListener('click', () => this.show('cmy'));
     U.$('[data-cmy]', c1).addEventListener('click', () => this.show('cmy'));
     U.$$('[data-p]', c2).forEach((p) => p.addEventListener('click', () => { this.st.plate = p.dataset.p; this.show('plate'); }));
     U.$('[data-trap]', c2).addEventListener('click', () => this.show('trap'));
-    U.$('[data-pick]', c3).addEventListener('input', (e) => {
-      const n = parseInt(e.target.value.slice(1), 16);
-      this.readout([(n >> 16) & 255, (n >> 8) & 255, n & 255], 'custom color');
-    });
-  };
-
-  V.readout = function (rgb, where, cmykIn, engine) {
-    const c3 = this.cards.c3;
-    const cmyk = cmykIn || ML.engine.run('color_models', 'rgb_to_cmyk', ...rgb).res;
-    U.$('[data-sw]', c3).style.background = `rgb(${rgb.join(',')})`;
-    U.$('[data-er]', c3).textContent = rgb[0]; U.$('[data-eg]', c3).textContent = rgb[1]; U.$('[data-eb]', c3).textContent = rgb[2];
-    U.$('[data-epos]', c3).textContent = where;
-    INK.forEach(([k], i) => {
-      U.$(`[data-bar="${k}"]`, c3).style.width = U.clamp(cmyk[i], 0, 1) * 100 + '%';
-      U.$(`[data-val="${k}"]`, c3).textContent = cmyk[i].toFixed(2);
-    });
-    U.$('[data-ecall]', c3).textContent = `rgb_to_cmyk(${rgb.join(', ')}) → (${cmyk.map((v) => v.toFixed(2)).join(', ')})${engine ? '  · ' + engine : ''}`;
-  };
-
-  V.probe = function (x, y) {
-    const r = ML.engine.run('color_models', 'pixel_cmyk', x, y);
-    this.readout(r.res.rgb, `pixel (x=${r.res.x}, y=${r.res.y})`, r.res.cmyk, r.engine === 'python' ? 'Python' : 'JS');
-  };
-
-  V.bench = function () {
-    const c3 = this.cards.c3, { res, engine } = ML.engine.run('color_models', 'benchmarks');
-    const wrap = U.$('[data-bench]', c3); wrap.innerHTML = '';
-    res.rows.forEach((row, i) => {
-      const b = U.html(`<button title="${row.name}"><span class="sw" style="background:rgb(${row.rgb.join(',')})"></span>${row.name.replace('Pure ', '')}</button>`);
-      b.addEventListener('click', () => {
-        U.$$('button', wrap).forEach((x) => x.classList.toggle('active', x === b));
-        U.$$('tr', U.$('[data-btable]', c3)).forEach((tr, j) => tr.classList.toggle('hl', j === i));
-        this.readout(row.rgb, `${row.name} RGB(${row.rgb.join(', ')})`, row.cmyk, engine === 'python' ? 'Python' : 'JS');
-      });
-      wrap.appendChild(b);
-    });
-    U.$('[data-btable]', c3).innerHTML = res.rows.map((r) => `<tr><td>${r.name}</td>${r.cmyk.map((v) => `<td>${v.toFixed(2)}</td>`).join('')}</tr>`).join('');
-    U.$('[data-bout]', c3).textContent = res.stdout.join('\n');
   };
 
   V.compute = function () {
@@ -184,11 +121,7 @@
     const s = ML.engine.src; if (!s) return;
     this.stage.setOriginal(s);
     this.vOrig.set(s);
-    this.eye.set(s);
     this.compute();
-    this.bench();
-    this.pinned = null;
-    this.probe(Math.floor(s.w / 2), Math.floor(s.h / 2));
     this.show(this.st.active === 'trap' ? 'plate' : this.st.active);
   };
 

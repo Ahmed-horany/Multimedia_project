@@ -1,7 +1,7 @@
 # ============================================================================
 # Feature 1 — Image Basics & Transforms
 # Ported from session04_digital_images.py (read, inspect, gray, threshold,
-# resize, rotate + student practice tasks).
+# resize, rotate).
 # ============================================================================
 import cv2
 import numpy as np
@@ -75,35 +75,3 @@ def rotate(deg=90):
     res = pack(rotated)
     res["shape"] = list(rotated.shape)
     return res
-
-
-def student_tasks():
-    """7. STUDENT PRACTICE TASK SOLUTION — exactly as in the script."""
-    img = src()
-    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    # 1. Threshold at 100
-    _, binary_100 = cv2.threshold(gray, 100, 255, cv2.THRESH_BINARY)
-    # 2. Resize to (150, 150)
-    task_resized = cv2.resize(img, (150, 150))
-    # 3. Rotate 180 degrees
-    task_rotated = cv2.rotate(img, cv2.ROTATE_180)
-
-    h, w = img.shape[:2]
-    checks = [
-        {"task": "Threshold at T=100", "code": "cv2.threshold(gray, 100, 255, cv2.THRESH_BINARY)",
-         "shape": list(binary_100.shape), "expected": [h, w],
-         "ok": binary_100.shape == gray.shape and set(np.unique(binary_100)).issubset({0, 255})},
-        {"task": "Resize to (150, 150)", "code": "cv2.resize(img, (150, 150))",
-         "shape": list(task_resized.shape), "expected": [150, 150, 3],
-         "ok": task_resized.shape == (150, 150, 3)},
-        {"task": "Rotate 180°", "code": "cv2.rotate(img, cv2.ROTATE_180)",
-         "shape": list(task_rotated.shape), "expected": [h, w, 3],
-         "ok": task_rotated.shape == img.shape and np.array_equal(task_rotated[0, 0], img[-1, -1])},
-    ]
-    stdout = [
-        "Student Task Shapes:",
-        f"img.shape, gray.shape         : {img.shape} {gray.shape}",
-        f"task_resized.shape, rotated   : {task_resized.shape} {task_rotated.shape}",
-    ]
-    return {"checks": checks, "stdout": stdout,
-            "binary": pack(binary_100), "resized": pack(task_resized), "rotated": pack(task_rotated)}

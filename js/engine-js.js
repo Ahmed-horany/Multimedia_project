@@ -24,16 +24,6 @@
     for (let j = 0, i = 0; j < g.length; j++, i += 4) { o.rgba[i] = o.rgba[i + 1] = o.rgba[i + 2] = g[j]; o.rgba[i + 3] = 255; }
     return o;
   }
-  function calcHist(values, bins, maskFn) {
-    const hist = new Array(bins).fill(0);
-    for (let j = 0; j < values.length; j++) if (!maskFn || maskFn(j)) hist[(values[j] * bins) >> 8]++;
-    return hist;
-  }
-  function channel(ci) { // ci: 0=B, 1=G, 2=R (OpenCV order)
-    const { rgba } = SRC, n = SRC.w * SRC.h, a = new Uint8Array(n), off = 2 - ci;
-    for (let j = 0, i = off; j < n; j++, i += 4) a[j] = rgba[i];
-    return a;
-  }
 
   /* ---------- quantization helpers (np.linspace + np.digitize) ---------- */
   function linspace(start, stop, num) {
@@ -116,54 +106,6 @@
       o.shape = [oh, ow, 3];
       return o;
     },
-    'image_basics.student_tasks'() {
-      const bin = api['image_basics.threshold'](100);
-      const rs = api['image_basics.resize'](150, 150);
-      const rt = api['image_basics.rotate'](180);
-      const H = SRC.h, W = SRC.w;
-      return {
-        checks: [
-          { task: 'Threshold at T=100', code: 'cv2.threshold(gray, 100, 255, cv2.THRESH_BINARY)', shape: [H, W], expected: [H, W], ok: true },
-          { task: 'Resize to (150, 150)', code: 'cv2.resize(img, (150, 150))', shape: [150, 150, 3], expected: [150, 150, 3], ok: rs.w === 150 && rs.h === 150 },
-          { task: 'Rotate 180°', code: 'cv2.rotate(img, cv2.ROTATE_180)', shape: [H, W, 3], expected: [H, W, 3], ok: rt.w === W && rt.h === H },
-        ],
-        stdout: ['Student Task Shapes:', `img.shape, gray.shape         : (${H}, ${W}, 3) (${H}, ${W})`, `task_resized.shape, rotated   : (150, 150, 3) (${H}, ${W}, 3)`],
-        binary: bin, resized: rs, rotated: rt,
-      };
-    },
-
-    /* ---------------- Histogram ---------------- */
-    'histogram.gray_image'() { return Object.assign(packGray(grayArray(), SRC.w, SRC.h), { shape: [SRC.h, SRC.w], flat_shape: [SRC.h * SRC.w] }); },
-    'histogram.gray_hist'(bins = 256) {
-      const hist = calcHist(grayArray(), bins), total = SRC.w * SRC.h;
-      return { hist, shape: [bins, 1], sum: hist.reduce((a, b) => a + b, 0), total, zero: hist[0] };
-    },
-    'histogram.color_hist'() { return { b: calcHist(channel(0), 256), g: calcHist(channel(1), 256), r: calcHist(channel(2), 256) }; },
-    'histogram.masked_hist'(y0, y1, x0, x1, bins = 256) {
-      const W = SRC.w, H = SRC.h;
-      y0 = Math.max(0, Math.min(H, y0)); y1 = Math.max(0, Math.min(H, y1)); x0 = Math.max(0, Math.min(W, x0)); x1 = Math.max(0, Math.min(W, x1));
-      const g = grayArray();
-      const inMask = (j) => { const y = (j / W) | 0, x = j - y * W; return y >= y0 && y < y1 && x >= x0 && x < x1; };
-      const hist = calcHist(g, bins, inMask), full = calcHist(g, bins);
-      const n = Math.max(0, y1 - y0) * Math.max(0, x1 - x0);
-      return { hist, full, pixels: hist.reduce((a, b) => a + b, 0), mask_pixels: n, total: g.length };
-    },
-    'histogram.manual_count'() {
-      const g = grayArray(); const t0 = performance.now();
-      const hm = new Array(256).fill(0);
-      for (let j = 0; j < g.length; j++) hm[g[j]] += 1;
-      const t1 = performance.now(); const h = calcHist(g, 256); const t2 = performance.now();
-      return { hist: hm, equal: hm.every((v, i) => v === h[i]), ms_loop: t1 - t0, ms_calc: t2 - t1, pixels: g.length };
-    },
-    'histogram.student_tasks'() {
-      const H = SRC.h, W = SRC.w, g = grayArray();
-      const h16 = calcHist(g, 16), all = calcHist(g, 256).reduce((a, b) => a + b, 0);
-      const top = (H >> 1) * W;
-      return {
-        stdout: ['Task 1 - 16-bin hist shape: (16, 1)', `Task 2 - hist.sum() vs H*W: ${all}.0 ${H * W}`, `Task 3 - Top half pixels: ${top}.0`],
-        t1: h16.length === 16, t2: all === H * W, t3: true,
-      };
-    },
 
     /* ---------------- Color models ---------------- */
     'color_models.cmy'() {
@@ -195,20 +137,6 @@
       ['c', 'm', 'y', 'k'].forEach((k, ci) => (pl[k].mean = sums[ci] / n));
       return { plates: pl, reconstructed: rec, max_err: maxErr, mean_err: errSum / (n * 3), shape: [H, W, 4] };
     },
-    'color_models.rgb_to_cmyk'(r, g, b) { return rgbToCmyk(r, g, b); },
-    'color_models.pixel_cmyk'(x, y) {
-      x = Math.min(Math.max(x | 0, 0), SRC.w - 1); y = Math.min(Math.max(y | 0, 0), SRC.h - 1);
-      const i = (y * SRC.w + x) * 4, s = SRC.rgba;
-      return { x, y, rgb: [s[i], s[i + 1], s[i + 2]], cmyk: rgbToCmyk(s[i], s[i + 1], s[i + 2]) };
-    },
-    'color_models.benchmarks'() {
-      const T = [['Pure White', [255, 255, 255]], ['Pure Black', [0, 0, 0]], ['Pure Red', [255, 0, 0]], ['Pure Green', [0, 255, 0]], ['Pure Blue', [0, 0, 255]], ['Yellow', [255, 255, 0]]];
-      const pad = (v) => String(v).padStart(3, ' ');
-      const rows = T.map(([name, rgb]) => ({ name, rgb, cmyk: rgbToCmyk(...rgb) }));
-      const line = '='.repeat(50);
-      return { rows, stdout: [line, 'Single-Pixel RGB to CMYK Verification:', line,
-        ...rows.map((r) => `${r.name.padEnd(12)} RGB(${r.rgb.map(pad).join(', ')}) -> CMYK(${r.cmyk.map((v) => v.toFixed(2)).join(', ')})`), line] };
-    },
 
     /* ---------------- Quantization ---------------- */
     'quantization.quantize'(bits = 4) {
@@ -228,12 +156,6 @@
       return Object.assign(o, { bits, levels: 2 ** bits, unique_colors: uniq, size_bits: qb, size_bytes: qb / 8, orig_bytes: ob / 8, reduction: 100 * (1 - qb / ob), bins, max });
     },
     'quantization.grid'(list = [8, 5, 4, 3, 2, 1]) { return list.map((b) => api['quantization.quantize'](b)); },
-    'quantization.lab_task'(values = [0, 50, 100, 150, 200, 255], bits = 2) {
-      const max = Math.max(...values), bins = linspace(0, max, 2 ** bits);
-      const dig = values.map((v) => digitize(v, bins));
-      const res = dig.map((d) => Math.trunc(bins[(d - 1 + bins.length) % bins.length]));
-      return { input: [values], bins, digitize: [dig], result: [res], stdout: [] };
-    },
   };
 
   ML.jsEngine = {

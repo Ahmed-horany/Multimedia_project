@@ -1,7 +1,7 @@
 # ============================================================================
 # Feature 4 — Bit-Depth Quantizer
 # Ported from session07_image_quantization.py (np.linspace bin edges,
-# np.digitize, map back to edge values + 1D student lab task).
+# np.digitize, map back to edge values).
 # ============================================================================
 import cv2
 import numpy as np
@@ -18,8 +18,7 @@ def _quantize(image, bits):
     digit = np.digitize(image, bins)
     # Script: np.vectorize(bins.tolist().__getitem__)(digit - 1).astype(int)
     # NumPy fancy indexing `bins[digit - 1]` returns the identical values and is
-    # much faster on a full image inside WebAssembly. (The literal np.vectorize
-    # form is used verbatim in lab_task() below.)
+    # much faster on a full image inside WebAssembly.
     return bins[digit - 1].astype(int), bins
 
 
@@ -60,18 +59,3 @@ def grid(bit_list=(8, 5, 4, 3, 2, 1)):
         t.update(_stats(q, int(bits), h, w))
         tiles.append(t)
     return tiles
-
-
-def lab_task(values=(0, 50, 100, 150, 200, 255), bits=2):
-    """4. STUDENT LAB TASK — literal script code on a 1-row NumPy array."""
-    if hasattr(values, "to_py"):
-        values = values.to_py()
-    test_image = np.array([list(values)])
-    bins_task = np.linspace(0, test_image.max(), 2 ** int(bits))
-    digit = np.digitize(test_image, bins_task)
-    task = (np.vectorize(bins_task.tolist().__getitem__)(digit - 1).astype(int))
-    return {
-        "input": test_image.tolist(), "bins": bins_task.tolist(),
-        "digitize": digit.tolist(), "result": task.tolist(),
-        "stdout": [f"Input array:\n {test_image}", f"{bits}-bit result:\n {task}"],
-    }
